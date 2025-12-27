@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html class="" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Yayasan CPI Prototype</title>
+    
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1f64ef",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101622",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1e293b",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.375rem", 
+                        "lg": "0.5rem", 
+                        "xl": "0.75rem", 
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    
+    <!-- Custom Styles -->
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.filled {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+        details[open] summary ~ * {
+            animation: sweep .3s ease-in-out;
+        }
+        details[open] summary .chevron {
+            transform: rotate(90deg);
+        }
+        @keyframes sweep {
+            0%    {opacity: 0; transform: translateY(-10px)}
+            100%  {opacity: 1; transform: translateY(0)}
+        }
+        body {
+            min-height: max(884px, 100dvh);
+            font-family: 'Inter', sans-serif;
+        }
+        .mermaid {
+            background-color: transparent;
+        }
+    </style>
+
+    <!-- React and Routing -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/history@5/umd/history.development.js"></script>
+    <script src="https://unpkg.com/react-router@6.3.0/umd/react-router.development.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6.3.0/umd/react-router-dom.development.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-gray-900 dark:text-white antialiased transition-colors duration-200">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const { createRoot } = ReactDOM;
+        const { MemoryRouter, Routes, Route, Link, useNavigate, useLocation } = ReactRouterDOM;
+
+        // --- Shared Components ---
+
+        const BottomNav = () => {
+            const location = useLocation();
+            
+            const isActive = (path) => location.pathname === path;
+
+            return (
+                <nav className="fixed bottom-0 left-0 right-0 z-40 mx-auto max-w-md bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 px-6 pb-safe pt-2">
+                    <div className="flex items-center justify-around h-16 pb-2">
+                        <Link to="/" className={`flex flex-col items-center gap-1 ${isActive('/') ? 'text-primary' : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'} transition-colors`}>
+                            <span className={`material-symbols-outlined ${isActive('/') ? 'filled' : ''}`}>home</span>
+                            <span className="text-[10px] font-medium">Home</span>
+                        </Link>
+                        <Link to="/structure" className={`flex flex-col items-center gap-1 ${isActive('/structure') ? 'text-primary' : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'} transition-colors`}>
+                             <span className={`material-symbols-outlined ${isActive('/structure') ? 'filled' : ''}`}>account_tree</span>
+                            <span className="text-[10px] font-medium">Structure</span>
+                        </Link>
+                        <Link to="/sop" className={`flex flex-col items-center gap-1 ${isActive('/sop') ? 'text-primary' : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'} transition-colors`}>
+                             <span className={`material-symbols-outlined ${isActive('/sop') ? 'filled' : ''}`}>menu_book</span>
+                            <span className="text-[10px] font-medium">SOP</span>
+                        </Link>
+                         <Link to="#" className={`flex flex-col items-center gap-1 ${isActive('/profile') ? 'text-primary' : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'} transition-colors`}>
+                             <span className={`material-symbols-outlined ${isActive('/profile') ? 'filled' : ''}`}>person</span>
+                            <span className="text-[10px] font-medium">Profile</span>
+                        </Link>
+                    </div>
+                </nav>
+            );
+        };
+
+        const MermaidChart = ({ chart }) => {
+            const containerRef = useRef(null);
+
+            useEffect(() => {
+                if (containerRef.current) {
+                    mermaid.initialize({
+                         startOnLoad: true,
+                         theme: document.documentElement.classList.contains('dark') ? 'dark' : 'default',
+                         securityLevel: 'loose',
+                         flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' }
+                    });
+                    
+                    mermaid.render(`mermaid-${Math.random().toString(36).substr(2, 9)}`, chart).then(({ svg }) => {
+                        containerRef.current.innerHTML = svg;
+                    });
+                }
+            }, [chart]);
+
+            return <div ref={containerRef} className="mermaid text-xs flex justify-center min-w-[300px]" />;
+        };
+
+        // --- Screen 1: Home Dashboard ---
+
+        const DashboardScreen = () => {
+            return (
+                <div className="relative flex min-h-screen w-full flex-col overflow-hidden pb-24 max-w-md mx-auto bg-background-light dark:bg-background-dark shadow-xl">
+                    {/* Top App Bar */}
+                    <header className="sticky top-0 z-30 flex items-center justify-between bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-sm px-4 py-3 border-b border-gray-200/50 dark:border-gray-800/50">
+                        <div className="flex items-center gap-3">
+                            <div className="relative h-9 w-9 overflow-hidden rounded-full border border-gray-200 dark:border-gray-700">
+                                <img alt="Company Logo Abstract" className="h-full w-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGyciu0K5QJv4FENo3xOtmMfDTdV_FuU-ztFBoQlZcFIYGCOZEAT_mB_iy2VCtfdT9vpERoditA0mgT7jvWTQvaiXo2oLQ8cv2uyD5sa9g5YDacpVeXbdt2d8KpXUmemxriiABTUs1R_OkcrfxcQFM0Hm79Q_vOKtdsRtzB8kUpGyNirmx6hPpPNT1-XZXdHgCB0oUgrWmTIeVv73Rx9C8NKhFvuTNUKOD3emsB6dtr3wPU2oR_sgX_P4KSZZLwS_bNngvtBh7aU0"/>
+                            </div>
+                            <h1 className="text-lg font-bold tracking-tight text-gray-900 dark:text-white">Yayasan CPI</h1>
+                        </div>
+                        <button className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                            <span className="material-symbols-outlined text-2xl">notifications</span>
+                            <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-red-500 border border-white dark:border-background-dark"></span>
+                        </button>
+                    </header>
+                    {/* Greeting Section */}
+                    <section className="px-4 pt-6 pb-2">
+                        <h2 className="text-2xl font-bold leading-tight tracking-tight text-gray-900 dark:text-white">
+                            Welcome, Member
+                        </h2>
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Here is what's happening today.</p>
+                    </section>
+                    {/* Hero Card */}
+                    <section className="p-4">
+                        <div className="relative w-full overflow-hidden rounded-xl bg-primary shadow-lg group">
+                            <div className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" style={{backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuDGQh7qGRkCzZG8zXn-tY5UeE0aX62m7IPGPU5H-kXJSY6NCE0196evPTTPFmqSrdFtiSbpWvqX5hNPg2szWB5WROV69YiEP-E7KFzgq6g5S34bBtVRpfq-Iefmk2VLdv8dW-BvM603yYt2FGPtds31lB9p5C6-9e2EtJ73q6BJNHiJk1BV9C5G8RyDRXSOqFprXrfMEbuYigTHx3hpobj3Rtid-aZs4Q8ZaC-4ycOdW3RM9mUyVz2P5Deakv8T6iLzP2FnjAFkkwI')"}}></div>
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-primary/80 to-primary/40"></div>
+                            <div className="relative flex flex-col justify-end p-5 pt-32 h-full">
+                                <span className="mb-2 inline-flex w-fit items-center rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-medium text-white backdrop-blur-md">
+                                    Our Mission
+                                </span>
+                                <h3 className="text-xl font-bold text-white leading-tight mb-1">
+                                    Empowering Organization through Structure
+                                </h3>
+                                <p className="text-white/90 text-sm font-medium line-clamp-2">
+                                    Building a stronger foundation with clear standards and protocols.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+                    {/* Quick Access Section */}
+                    <section className="flex flex-col gap-3 px-4 py-2">
+                        <div className="flex items-center justify-between">
+                            <h3 className="text-lg font-bold text-gray-900 dark:text-white">Quick Access</h3>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            <Link to="/structure" className="flex flex-col items-start gap-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 p-4 shadow-sm transition-all hover:shadow-md active:scale-95 text-left">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-900/30 text-primary">
+                                    <span className="material-symbols-outlined">account_tree</span>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold text-gray-900 dark:text-white">Org Structure</h4>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-normal">View roles and hierarchy tree</p>
+                                </div>
+                            </Link>
+                            <Link to="/sop" className="flex flex-col items-start gap-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-800 p-4 shadow-sm transition-all hover:shadow-md active:scale-95 text-left">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400">
+                                    <span className="material-symbols-outlined">menu_book</span>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold text-gray-900 dark:text-white">SOP Library</h4>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-normal">Access guidelines &amp; protocols</p>
+                                </div>
+                            </Link>
+                        </div>
+                    </section>
+                    {/* Latest Updates Section */}
+                    <section className="flex flex-col gap-2 px-4 py-4">
+                        <div className="flex items-center justify-between mb-1">
+                            <h3 className="text-lg font-bold text-gray-900 dark:text-white">Latest Updates</h3>
+                            <a className="text-sm font-medium text-primary hover:text-blue-600" href="#">View All</a>
+                        </div>
+                        <div className="flex flex-col gap-3">
+                            <div className="group flex items-center gap-4 rounded-xl bg-white dark:bg-gray-800 p-3 shadow-sm border border-gray-100 dark:border-gray-800 active:bg-gray-50 dark:active:bg-gray-700/50">
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400">
+                                    <span className="material-symbols-outlined">campaign</span>
+                                </div>
+                                <div className="flex flex-1 flex-col">
+                                    <h4 className="text-sm font-semibold text-gray-900 dark:text-white line-clamp-1">New HR Policy Update</h4>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">Today, 09:30 AM</p>
+                                </div>
+                                <span className="material-symbols-outlined text-gray-400 text-xl">chevron_right</span>
+                            </div>
+                            <div className="group flex items-center gap-4 rounded-xl bg-white dark:bg-gray-800 p-3 shadow-sm border border-gray-100 dark:border-gray-800 active:bg-gray-50 dark:active:bg-gray-700/50">
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400">
+                                    <span className="material-symbols-outlined">calendar_month</span>
+                                </div>
+                                <div className="flex flex-1 flex-col">
+                                    <h4 className="text-sm font-semibold text-gray-900 dark:text-white line-clamp-1">Quarterly Meeting Schedule</h4>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">Yesterday</p>
+                                </div>
+                                <span className="material-symbols-outlined text-gray-400 text-xl">chevron_right</span>
+                            </div>
+                        </div>
+                    </section>
+                    <BottomNav />
+                </div>
+            );
+        };
+
+        // --- Screen 2: Org Structure ---
+
+        const OrgStructureScreen = () => {
+            const navigate = useNavigate();
+
+            return (
+                <div className="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden max-w-md mx-auto bg-background-light dark:bg-background-dark shadow-2xl">
+                    <header className="sticky top-0 z-50 flex items-center bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-md p-4 pb-2 justify-between border-b border-slate-200 dark:border-slate-800">
+                        <button onClick={() => navigate(-1)} aria-label="Go back" className="text-slate-900 dark:text-white flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                            <span className="material-symbols-outlined text-[24px]">arrow_back</span>
+                        </button>
+                        <h1 className="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-tight flex-1 text-center pr-10">Struktur Organisasi</h1>
+                    </header>
+                    <div className="px-4 py-4 bg-background-light dark:bg-background-dark sticky top-[60px] z-40">
+                        <label className="flex flex-col w-full h-12">
+                            <div className="flex w-full flex-1 items-stretch rounded-xl h-full shadow-sm">
+                                <div className="text-primary flex border-none bg-white dark:bg-surface-dark items-center justify-center pl-4 rounded-l-xl border-r-0">
+                                    <span className="material-symbols-outlined text-[24px]">search</span>
+                                </div>
+                                <input className="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-slate-900 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border-none bg-white dark:bg-surface-dark focus:border-none h-full placeholder:text-slate-400 px-4 rounded-l-none border-l-0 pl-2 text-base font-normal leading-normal transition-all" placeholder="Cari nama atau jabatan..." />
+                            </div>
+                        </label>
+                    </div>
+                    <main className="flex-1 flex flex-col pb-24 px-4 space-y-6">
+                        <div>
+                            <div className="flex items-center gap-2 mb-3">
+                                <div className="bg-blue-100 dark:bg-blue-900/30 text-primary p-1.5 rounded-lg">
+                                    <span className="material-symbols-outlined text-[18px]">gavel</span>
+                                </div>
+                                <h2 className="text-slate-900 dark:text-white text-lg font-bold">Strategic Level (Legal)</h2>
+                            </div>
+                            <div className="space-y-3">
+                                <details className="group bg-white dark:bg-surface-dark rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+                                    <summary className="flex items-center justify-between p-4 cursor-pointer select-none">
+                                        <div className="flex items-center gap-3">
+                                            <div className="bg-center bg-no-repeat bg-cover rounded-full h-12 w-12 border border-slate-100 dark:border-slate-600" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuCQuXeVK_js86uelSeooQ8WLg7eQ9a1uUtvaxZFF-pwEKm-h7C5CsNCS_rVfyGaYIZG79bfJqIZ5Fzul2AjlSTm16IN-Ts9bxt10A3YwovlJFNGN9bSsUR4A5DspgoOUfEkWrDeXB1nZ1QH0gZvyvPM8bxTCBDDJHLMQcbM8SJ2cH0tmWrasLidYWwzNbXT9dwFWX27iRVAXZi244Yfr0jXrpvGb47OBaZqRdgv2KrzLkUStRiEmV4nMf9ksASJIaDyw7DutKhaFYA")'}}></div>
+                                            <div>
+                                                <p className="text-[10px] font-bold text-primary uppercase tracking-wider mb-0.5">Dewan Pembina</p>
+                                                <p className="text-slate-900 dark:text-white font-semibold text-sm">Bpk. H. Abdullah</p>
+                                            </div>
+                                        </div>
+                                        <span className="material-symbols-outlined text-slate-400 group-open:rotate-180 transition-transform duration-200">expand_more</span>
+                                    </summary>
+                                    <div className="px-4 pb-4 pt-0 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-700/50 mt-2">
+                                        <div className="pt-3 space-y-2">
+                                            <p className="font-medium text-slate-900 dark:text-white text-xs uppercase">Tugas &amp; Tanggung Jawab:</p>
+                                            <ul className="list-disc pl-4 space-y-1 marker:text-primary text-xs leading-relaxed">
+                                                <li>Menetapkan kebijakan umum pengelolaan Yayasan.</li>
+                                                <li>Mengangkat dan memberhentikan anggota Pengurus dan Pengawas.</li>
+                                                <li>Mengesahkan program kerja dan rancangan anggaran tahunan.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </details>
+                                <details className="group bg-white dark:bg-surface-dark rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+                                    <summary className="flex items-center justify-between p-4 cursor-pointer select-none">
+                                        <div className="flex items-center gap-3">
+                                            <div className="flex items-center justify-center bg-slate-100 dark:bg-slate-800 rounded-full h-12 w-12 border border-slate-100 dark:border-slate-700">
+                                                <span className="material-symbols-outlined text-slate-400">visibility</span>
+                                            </div>
+                                            <div>
+                                                <p className="text-[10px] font-bold text-primary uppercase tracking-wider mb-0.5">Dewan Pengawas</p>
+                                                <p className="text-slate-900 dark:text-white font-semibold text-sm">Tim Pengawas</p>
+                                            </div>
+                                        </div>
+                                        <span className="material-symbols-outlined text-slate-400 group-open:rotate-180 transition-transform duration-200">expand_more</span>
+                                    </summary>
+                                    <div className="px-4 pb-4 pt-0 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-700/50 mt-2">
+                                        <div className="pt-3 space-y-2">
+                                            <p className="font-medium text-slate-900 dark:text-white text-xs uppercase">Tugas &amp; Tanggung Jawab:</p>
+                                            <ul className="list-disc pl-4 space-y-1 marker:text-primary text-xs leading-relaxed">
+                                                <li>Melakukan pengawasan terhadap kebijakan kepengurusan.</li>
+                                                <li>Memberikan nasihat kepada Pengurus dalam menjalankan kegiatan yayasan.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
+                        <div>
+                            <div className="flex items-center gap-2 mb-3">
+                                <div className="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 p-1.5 rounded-lg">
+                                    <span className="material-symbols-outlined text-[18px]">manage_accounts</span>
+                                </div>
+                                <h2 className="text-slate-900 dark:text-white text-lg font-bold">Pengurus Harian Inti</h2>
+                            </div>
+                            <div className="space-y-3">
+                                <details className="group bg-white dark:bg-surface-dark rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden" open="">
+                                    <summary className="flex items-center justify-between p-4 cursor-pointer select-none">
+                                        <div className="flex items-center gap-3">
+                                            <div className="bg-center bg-no-repeat bg-cover rounded-full h-12 w-12 border border-slate-100 dark:border-slate-600" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuDNt-l4bwCHPmYozqLmN4tFRCA9YlSL-25AOi-AN1K9hpWAq3rsrF0lksbYHn5vXl0SVBR8uniVYbD_VT_0cTc2Yo8XQ6GqIJuAXoSI5thDS9x9MHkuiJt7YuDp-xoxEPGeNujcyxfPtrZoYrrU9c93-B65e57nYTP-870H6lHPlTWB2IJ39domlKgD0Ek-9aHDUjKIDvrEP0-ySavoQGYGzBhDV5R4xAFRTrfmz9OTUkBlR1e0OTnSV4hIBlZOFvav7pZq5bqi4UU")'}}></div>
+                                            <div>
+                                                <p className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider mb-0.5">Ketua Yayasan</p>
+                                                <p className="text-slate-900 dark:text-white font-semibold text-sm">Bpk. Rahmat Santoso</p>
+                                            </div>
+                                        </div>
+                                        <span className="material-symbols-outlined text-slate-400 group-open:rotate-180 transition-transform duration-200">expand_more</span>
+                                    </summary>
+                                    <div className="px-4 pb-4 pt-0 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-700/50 mt-2">
+                                        <div className="pt-3 space-y-2">
+                                            <p className="font-medium text-slate-900 dark:text-white text-xs uppercase">Tugas &amp; Tanggung Jawab:</p>
+                                            <ul className="list-disc pl-4 space-y-1 marker:text-indigo-500 text-xs leading-relaxed">
+                                                <li>Memimpin dan mengendalikan pelaksanaan kegiatan organisasi secara umum.</li>
+                                                <li>Mewakili Yayasan di dalam dan di luar pengadilan.</li>
+                                                <li>Mengkoordinasikan seluruh divisi dan BPH untuk mencapai visi misi.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </details>
+                                <details className="group bg-white dark:bg-surface-dark rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+                                    <summary className="flex items-center justify-between p-4 cursor-pointer select-none">
+                                        <div className="flex items-center gap-3">
+                                            <div className="bg-center bg-no-repeat bg-cover rounded-full h-12 w-12 border border-slate-100 dark:border-slate-600" style={{backgroundImage: 'url("https://lh3.googleusercontent.com/aida-public/AB6AXuAZ3fsLkV3jXrd0pUMjbide0TlZxDji5dm1JtDVOaedVxBc1MBrnXsGM_IwbG_HhTpmUgtwvp3KIU6xJ_CV5hnj-qyI8zLaSEFprEORfidU6fqVptcZ6sbzsjkWWkKi9yPoEihudZY9Y4GSVWAjgrZdW_0ruRVaTzNnsE-Ga7p7OTSYlq8dmQh3XW0_CVng6FG2SGBrHSk5jEXzUvc_uEUQbQ4Dcl4iqx8tb7oRxTQW5F4GPzGYSOacLpjzW5SKLqXJQt7sjVoKtMg")'}}></div>
+                                            <div>
+                                                <p className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider mb-0.5">Sekretaris Umum</p>
+                                                <p className="text-slate-900 dark:text-white font-semibold text-sm">Ibu Ani Wijaya</p>
+                                            </div>
+                                        </div>
+                                        <span className="material-symbols-outlined text-slate-400 group-open:rotate-180 transition-transform duration-200">expand_more</span>
+                                    </summary>
+                                    <div className="px-4 pb-4 pt-0 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-700/50 mt-2">
+                                        <div className="pt-3 space-y-2">
+                                            <p className="font-medium text-slate-900 dark:text-white text-xs uppercase">Tugas &amp; Tanggung Jawab:</p>
+                                            <ul className="list-disc pl-4 space-y-1 marker:text-indigo-500 text-xs leading-relaxed">
+                                                <li>Bertanggung jawab atas administrasi dan kesekretariatan.</li>
+                                                <li>Mengelola surat menyurat, kearsipan, dan database yayasan.</li>
+                                                <li>Menyiapkan agenda rapat dan notulensi.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
+                        <div>
+                             <div className="flex items-center gap-2 mb-3">
+                                <div className="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 p-1.5 rounded-lg">
+                                <span className="material-symbols-outlined text-[18px]">engineering</span>
+                                </div>
+                                <h2 className="text-slate-900 dark:text-white text-lg font-bold">Executive Level (BPH)</h2>
+                            </div>
+                            <div className="grid grid-cols-1 gap-3">
+                                <div className="flex gap-3">
+                                <div className="flex-1 bg-white dark:bg-surface-dark p-3 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+                                <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-1">Ketua BPH</p>
+                                <p className="text-slate-900 dark:text-white font-semibold text-sm mb-2">Bpk. [Nama]</p>
+                                <p className="text-[10px] text-slate-500 leading-tight">Eksekusi harian program kerja dan manajemen operasional lapangan.</p>
+                                </div>
+                                <div className="flex-1 bg-white dark:bg-surface-dark p-3 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+                                <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-1">Wakil Ketua BPH</p>
+                                <p className="text-slate-900 dark:text-white font-semibold text-sm mb-2">Bpk. [Nama]</p>
+                                <p className="text-[10px] text-slate-500 leading-tight">Membantu ketua dan mewakili jika berhalangan hadir.</p>
+                                </div>
+                                </div>
+                                <details className="group bg-white dark:bg-surface-dark rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+                                <summary className="flex items-center justify-between p-4 cursor-pointer select-none">
+                                <div>
+                                <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-0.5">Sekretaris BPH</p>
+                                <p className="text-slate-900 dark:text-white font-semibold text-sm">Sdr. Lia &amp; Sdr. Alhamdi</p>
+                                </div>
+                                <span className="material-symbols-outlined text-slate-400 group-open:rotate-180 transition-transform duration-200">expand_more</span>
+                                </summary>
+                                <div className="px-4 pb-4 pt-0 text-sm text-slate-600 dark:text-slate-300 border-t border-slate-100 dark:border-slate-700/50 mt-2">
+                                <ul className="list-disc pl-4 pt-2 space-y-1 marker:text-emerald-500 text-xs leading-relaxed">
+                                <li>Mengurus administrasi operasional harian BPH.</li>
+                                <li>Menjadwalkan kegiatan teknis dan rapat internal BPH.</li>
+                                <li>Memastikan kelengkapan data kegiatan lapangan.</li>
+                                </ul>
+                                </div>
+                                </details>
+                            </div>
+                        </div>
+                    </main>
+                    <BottomNav />
+                </div>
+            );
+        };
+
+        // --- Screen 3: SOP List ---
+
+        const SOPListScreen = () => {
+             const navigate = useNavigate();
+
+            return (
+                <div className="max-w-md mx-auto h-full min-h-screen bg-background-light dark:bg-background-dark relative shadow-2xl overflow-hidden flex flex-col">
+                    <header className="sticky top-0 z-30 bg-background-light/90 dark:bg-background-dark/90 backdrop-blur-md border-b border-slate-200/50 dark:border-slate-800/50">
+                        <div className="flex items-center justify-between px-4 py-3">
+                            <button onClick={() => navigate(-1)} className="p-2 -ml-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors text-slate-800 dark:text-white">
+                                <span className="material-symbols-outlined text-[24px]">arrow_back</span>
+                            </button>
+                            <h1 className="text-lg font-bold text-center flex-1 text-slate-900 dark:text-white">Standard Operating Procedures</h1>
+                            <div className="w-10"></div>
+                        </div>
+                    </header>
+                    <div className="pt-4 pb-2 px-4 space-y-4">
+                        <div className="relative group">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span className="material-symbols-outlined text-primary text-[24px]">search</span>
+                            </div>
+                            <input className="block w-full pl-10 pr-3 py-3 border-none rounded-xl leading-5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary shadow-sm transition-all" placeholder="Cari SOP, dokumen..." type="text" />
+                        </div>
+                        <div className="flex gap-2 overflow-x-auto pb-2 hide-scrollbar w-full">
+                            <button className="flex items-center justify-center px-4 py-2 rounded-full bg-primary text-white shadow-md shadow-primary/20 shrink-0 transition-transform active:scale-95">
+                                <span className="text-sm font-medium">All</span>
+                            </button>
+                            <button className="flex items-center justify-center px-4 py-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 shrink-0 transition-all active:scale-95">
+                                <span className="text-sm font-medium">Fundraising</span>
+                            </button>
+                            <button className="flex items-center justify-center px-4 py-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 shrink-0 transition-all active:scale-95">
+                                <span className="text-sm font-medium">Assets</span>
+                            </button>
+                            <button className="flex items-center justify-center px-4 py-2 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 shrink-0 transition-all active:scale-95">
+                                <span className="text-sm font-medium">Ops</span>
+                            </button>
+                        </div>
+                    </div>
+                    <main className="flex-1 px-4 pb-24 overflow-y-auto hide-scrollbar space-y-4">
+                        <details className="group bg-white dark:bg-slate-800 rounded-xl shadow-sm hover:shadow-md border border-slate-100 dark:border-slate-700/50 transition-all overflow-hidden">
+                            <summary className="flex items-center justify-between p-4 cursor-pointer select-none">
+                                <div className="flex items-center gap-4 overflow-hidden">
+                                    <div className="h-12 w-12 shrink-0 rounded-lg bg-blue-500/10 dark:bg-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                                        <span className="material-symbols-outlined text-[26px]">handshake</span>
+                                    </div>
+                                    <div className="flex flex-col min-w-0">
+                                        <h3 className="text-base font-bold text-slate-900 dark:text-white truncate leading-tight mb-1">SOP Kemitraan &amp; Fundraising</h3>
+                                        <div className="flex items-center gap-2">
+                                            <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 text-[10px] font-medium uppercase tracking-wide">Partnership</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span className="material-symbols-outlined chevron text-slate-400 dark:text-slate-500 transition-transform duration-200">chevron_right</span>
+                            </summary>
+                            <div className="px-4 pb-4 pt-0 border-t border-slate-100 dark:border-slate-700/50">
+                                <div className="mt-4">
+                                    <h4 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Diagram Alur</h4>
+                                    <div className="p-2 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 mb-6 overflow-x-auto">
+                                        <MermaidChart chart={`
+                                            graph TD
+                                            A[Mulai] --> B{Identifikasi Mitra}
+                                            B --> C[Pengajuan Proposal]
+                                            C --> D{Review Internal}
+                                            D -- Revisi --> C
+                                            D -- OK --> E[Persetujuan & MoU]
+                                            E --> F[Pelaksanaan]
+                                            F --> G[Laporan Akhir]
+                                            G --> H[Selesai]
+                                            style A fill:#f1f5f9,stroke:#94a3b8,stroke-width:1px
+                                            style H fill:#dcfce7,stroke:#22c55e,stroke-width:2px
+                                        `} />
+                                    </div>
+                                    <h4 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Dokumen</h4>
+                                    <div className="grid grid-cols-3 gap-2">
+                                        <a className="flex flex-col items-center justify-center p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20 border border-transparent hover:border-blue-200 dark:hover:border-blue-800 transition-all group/item" href="#">
+                                            <span className="material-symbols-outlined text-blue-600 dark:text-blue-400 mb-1">description</span>
+                                            <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 text-center">SOP Doc</span>
+                                        </a>
+                                        <a className="flex flex-col items-center justify-center p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl hover:bg-green-50 dark:hover:bg-green-900/20 border border-transparent hover:border-green-200 dark:hover:border-green-800 transition-all group/item" href="#">
+                                            <span className="material-symbols-outlined text-green-600 dark:text-green-400 mb-1">assignment</span>
+                                            <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 text-center">Form</span>
+                                        </a>
+                                        <a className="flex flex-col items-center justify-center p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl hover:bg-purple-50 dark:hover:bg-purple-900/20 border border-transparent hover:border-purple-200 dark:hover:border-purple-800 transition-all group/item" href="#">
+                                            <span className="material-symbols-outlined text-purple-600 dark:text-purple-400 mb-1">database</span>
+                                            <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 text-center">Database</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </details>
+                        
+                        <details className="group bg-white dark:bg-slate-800 rounded-xl shadow-sm hover:shadow-md border border-slate-100 dark:border-slate-700/50 transition-all overflow-hidden">
+                            <summary className="flex items-center justify-between p-4 cursor-pointer select-none">
+                                <div className="flex items-center gap-4 overflow-hidden">
+                                    <div className="h-12 w-12 shrink-0 rounded-lg bg-teal-500/10 dark:bg-teal-500/20 flex items-center justify-center text-teal-600 dark:text-teal-400">
+                                        <span className="material-symbols-outlined text-[26px]">savings</span>
+                                    </div>
+                                    <div className="flex flex-col min-w-0">
+                                        <h3 className="text-base font-bold text-slate-900 dark:text-white truncate leading-tight mb-1">SOP Penerimaan Donasi &amp; Valuasi Aset</h3>
+                                        <div className="flex items-center gap-2">
+                                            <span className="px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-300 text-[10px] font-medium uppercase tracking-wide">Finance &amp; Asset</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span className="material-symbols-outlined chevron text-slate-400 dark:text-slate-500 transition-transform duration-200">chevron_right</span>
+                            </summary>
+                            <div className="px-4 pb-4 pt-0 border-t border-slate-100 dark:border-slate-700/50">
+                                <div className="mt-4">
+                                    <h4 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Diagram Alur</h4>
+                                    <div className="p-2 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 mb-6 overflow-x-auto">
+                                        <MermaidChart chart={`
+                                            graph TD
+                                            A[Terima Donasi] --> B{Jenis Donasi?}
+                                            B -- Uang --> C[Catat Finance]
+                                            B -- Barang --> D[Cek Fisik]
+                                            D --> E[Valuasi Aset]
+                                            E --> F[Input Inventaris]
+                                            C --> G[Kuitansi]
+                                            F --> G
+                                            G --> H[Selesai]
+                                            style A fill:#f1f5f9,stroke:#94a3b8,stroke-width:1px
+                                            style H fill:#dcfce7,stroke:#22c55e,stroke-width:2px
+                                        `} />
+                                    </div>
+                                    <h4 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Dokumen</h4>
+                                    {/* ... Docs for this section ... */}
+                                    <div className="grid grid-cols-3 gap-2">
+                                        <a className="flex flex-col items-center justify-center p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20 border border-transparent hover:border-blue-200 dark:hover:border-blue-800 transition-all group/item" href="#">
+                                            <span className="material-symbols-outlined text-blue-600 dark:text-blue-400 mb-1">description</span>
+                                            <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 text-center">SOP Doc</span>
+                                        </a>
+                                        <a className="flex flex-col items-center justify-center p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl hover:bg-green-50 dark:hover:bg-green-900/20 border border-transparent hover:border-green-200 dark:hover:border-green-800 transition-all group/item" href="#">
+                                            <span className="material-symbols-outlined text-green-600 dark:text-green-400 mb-1">assignment</span>
+                                            <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 text-center">Form</span>
+                                        </a>
+                                        <a className="flex flex-col items-center justify-center p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl hover:bg-purple-50 dark:hover:bg-purple-900/20 border border-transparent hover:border-purple-200 dark:hover:border-purple-800 transition-all group/item" href="#">
+                                            <span className="material-symbols-outlined text-purple-600 dark:text-purple-400 mb-1">database</span>
+                                            <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 text-center">Database</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </details>
+                        
+                         <details className="group bg-white dark:bg-slate-800 rounded-xl shadow-sm hover:shadow-md border border-slate-100 dark:border-slate-700/50 transition-all overflow-hidden">
+                            <summary className="flex items-center justify-between p-4 cursor-pointer select-none">
+                                <div className="flex items-center gap-4 overflow-hidden">
+                                    <div className="h-12 w-12 shrink-0 rounded-lg bg-orange-500/10 dark:bg-orange-500/20 flex items-center justify-center text-orange-600 dark:text-orange-400">
+                                        <span className="material-symbols-outlined text-[26px]">event_note</span>
+                                    </div>
+                                    <div className="flex flex-col min-w-0">
+                                        <h3 className="text-base font-bold text-slate-900 dark:text-white truncate leading-tight mb-1">SOP Manajemen Kegiatan</h3>
+                                        <div className="flex items-center gap-2">
+                                            <span className="px-2 py-0.5 rounded-md bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-300 text-[10px] font-medium uppercase tracking-wide">Operations</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span className="material-symbols-outlined chevron text-slate-400 dark:text-slate-500 transition-transform duration-200">chevron_right</span>
+                            </summary>
+                            <div className="px-4 pb-4 pt-0 border-t border-slate-100 dark:border-slate-700/50">
+                                <div className="mt-4">
+                                    <h4 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Diagram Alur</h4>
+                                    <div className="p-2 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 mb-6 overflow-x-auto">
+                                        <MermaidChart chart={`
+                                            graph TD
+                                            A[Ide Kegiatan] --> B[Buat TOR]
+                                            B --> C{Approval Anggaran}
+                                            C -- Revisi --> B
+                                            C -- OK --> D[Persiapan Tim]
+                                            D --> E[Eksekusi Acara]
+                                            E --> F[Laporan LPJ]
+                                            F --> G[Evaluasi]
+                                            style A fill:#f1f5f9,stroke:#94a3b8,stroke-width:1px
+                                            style G fill:#dcfce7,stroke:#22c55e,stroke-width:2px
+                                        `} />
+                                    </div>
+                                    <h4 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Dokumen</h4>
+                                     <div className="grid grid-cols-3 gap-2">
+                                        <a className="flex flex-col items-center justify-center p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20 border border-transparent hover:border-blue-200 dark:hover:border-blue-800 transition-all group/item" href="#">
+                                            <span className="material-symbols-outlined text-blue-600 dark:text-blue-400 mb-1">description</span>
+                                            <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 text-center">SOP Doc</span>
+                                        </a>
+                                        <a className="flex flex-col items-center justify-center p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl hover:bg-green-50 dark:hover:bg-green-900/20 border border-transparent hover:border-green-200 dark:hover:border-green-800 transition-all group/item" href="#">
+                                            <span className="material-symbols-outlined text-green-600 dark:text-green-400 mb-1">assignment</span>
+                                            <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 text-center">Form</span>
+                                        </a>
+                                        <a className="flex flex-col items-center justify-center p-3 bg-slate-50 dark:bg-slate-700/50 rounded-xl hover:bg-purple-50 dark:hover:bg-purple-900/20 border border-transparent hover:border-purple-200 dark:hover:border-purple-800 transition-all group/item" href="#">
+                                            <span className="material-symbols-outlined text-purple-600 dark:text-purple-400 mb-1">database</span>
+                                            <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 text-center">Database</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </details>
+                    </main>
+                     <div className="absolute bottom-6 right-6 z-40">
+                        <button className="flex items-center justify-center h-14 w-14 rounded-full bg-primary text-white shadow-lg shadow-primary/40 hover:bg-blue-600 transition-all active:scale-90 hover:-translate-y-1">
+                            <span className="material-symbols-outlined text-[28px]">add</span>
+                        </button>
+                    </div>
+                    <BottomNav />
+                </div>
+            );
+        };
+
+        // --- Main App Component ---
+
+        const App = () => {
+            return (
+                <MemoryRouter>
+                    <Routes>
+                        <Route path="/" element={<DashboardScreen />} />
+                        <Route path="/structure" element={<OrgStructureScreen />} />
+                        <Route path="/sop" element={<SOPListScreen />} />
+                    </Routes>
+                </MemoryRouter>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
